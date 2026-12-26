@@ -10,14 +10,14 @@ header{padding:14px 18px;background:#0b1220}h1{margin:0;font-size:22px}.sub{colo
 .kpi b{font-size:20px;display:block}.kpi span{color:#9ca3af;font-size:12px}
 .controls{display:flex;flex-wrap:wrap;gap:8px;padding:0 18px 12px;align-items:center}
 button{background:#1f2937;color:#e5e7eb;border:1px solid #374151;border-radius:999px;padding:7px 14px;cursor:pointer}
-button.on{background:#f97316;border-color:#f97316;color:#fff}button.rfq.on{background:#a855f7;border-color:#a855f7}
+button.on{background:#16a34a;border-color:#16a34a;color:#fff}button.rfq.on{background:#a855f7;border-color:#a855f7}
 input{background:#1f2937;border:1px solid #374151;color:#e5e7eb;border-radius:999px;padding:8px 14px;min-width:220px}
 #map{height:62vh;min-height:380px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;padding:14px 18px}
 .card{background:#1f2937;border-radius:10px;padding:12px 16px}.card h3{margin:0 0 8px;font-size:15px}
 .bar{display:flex;align-items:center;gap:8px;font-size:13px;margin:3px 0}.bar .lbl{flex:0 0 46%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bar .track{flex:1;background:#374151;border-radius:4px;height:10px}.bar .fill{background:#f97316;height:10px;border-radius:4px}
 .bar .n{color:#9ca3af;min-width:38px;text-align:right}a{color:#93c5fd}.late{font-size:13px;margin:4px 0}
-.note{color:#9ca3af;font-size:12px;padding:0 18px 18px}.pin-o{color:#f97316}.pin-r{color:#a855f7}
+.note{color:#9ca3af;font-size:12px;padding:0 18px 18px}.pin-o{color:#22c55e}.pin-r{color:#a855f7}
 .marker-cluster{background:rgba(249,115,22,.35)}.marker-cluster div{background:rgba(249,115,22,.85);color:#fff}
 </style></head><body>
 <header><h1>🗺️ Storme Technologies — Customer Map</h1>
@@ -43,20 +43,20 @@ document.getElementById('kpis').innerHTML=
  kpi(M.customers.pct_customers_repeat+'%','repeat customers')+
  kpi(M.lead?M.lead.avg+'d':'—','avg lead window*')+
  kpi(M.active,'active jobs')+kpi(M.late.length,'late (past deadline)');
-const map=L.map('map').setView([39.5,-98.35],4);
+const map=L.map('map',{preferCanvas:true}).setView([39.5,-98.35],4);
 L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap contributors',maxZoom:18}).addTo(map);
 let mode='all',cluster=null;
 const icon=c=>L.divIcon({className:'',html:'<div style="width:12px;height:12px;border-radius:50%;background:'+c+';border:2px solid #fff"></div>',iconSize:[12,12]});
 function render(){
  const q=document.getElementById('q').value.trim().toLowerCase();
  if(cluster)map.removeLayer(cluster);
- cluster=L.markerClusterGroup({maxClusterRadius:55});
+ cluster=L.layerGroup();
  let n=0;const bounds=[];
  for(const r of P){
   if(mode==='ord'&&r[2])continue; if(mode==='rfq'&&!r[2])continue;
   const place=PL[r[3]]||'';
   if(q&&!(place.toLowerCase().includes(q)||r[4].toLowerCase().includes(q)))continue;
-  const mk=L.marker([r[0],r[1]],{icon:icon(r[2]?'#a855f7':'#f97316')});
+  const mk=L.marker([r[0],r[1]],{icon:icon('#22c55e')});
   mk.bindPopup('<b>'+place+'</b><br>'+(r[2]?'<span class="pin-r">RFQ</span>':'<span class="pin-o">Order</span>')+
    '<br><a href="https://app.notion.com/p/'+r[5]+'" target="_blank" rel="noopener">'+r[4].replace(/</g,'&lt;')+'</a>');
   cluster.addLayer(mk);bounds.push([r[0],r[1]]);n++;
