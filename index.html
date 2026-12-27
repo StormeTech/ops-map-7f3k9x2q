@@ -320,7 +320,10 @@ document.getElementById('cards').innerHTML=
    'pins additionally require a geocodable city-level location, and the map also carries AutoQuote/manual jobs. '+
    fmt(A.invoices_not_in_orders)+' invoiced orders did not appear in the orders pull (API date-filter quirk), '+
    'so invoice counts can exceed pulled-order counts in a month.</div>'+
-  '<div class="stat">Method: invoiceable = amount Storme can invoice Craftcloud; customer net = production + '+
+  '<div class="stat">Method: invoiceable revenue totals invoiced orders only ('+fmt(R.invoices)+
+   ' invoices) — cancelled and still-open orders that were never invoiced are excluded, so the total is '+
+   'lower than summing invoiceable across all orders; credit notes (above) are shown separately and are '+
+   'not subtracted. Invoiceable = amount Storme can invoice Craftcloud; customer net = production + '+
    'shipping ex-VAT; take-rate = (customer net − invoiceable) / customer net. Print type inferred from material '+
    'name (resin = SLA, SLS/PA11/PA12 = SLS, else FDM); material/type revenue allocates each invoice by quote net. '+
    'On-time compares the first “shipped” history timestamp to shippingDueDate. Aggregates only — no contact '+
