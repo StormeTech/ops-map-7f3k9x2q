@@ -38,7 +38,6 @@ details{margin-top:10px}summary{cursor:pointer;color:var(--cyan);font-size:13.5p
 .filters{display:flex;flex-wrap:wrap;gap:9px;padding:8px 0 2px}
 .filters label{font-size:11px;color:var(--mut);display:flex;flex-direction:column;gap:4px;text-transform:uppercase;letter-spacing:.05em}
 .legend{font-size:12px;color:var(--mut)}#count{font-size:13px;color:var(--mut)}
-.job{font-size:13px;padding:7px 0;border-bottom:1px solid var(--line)}.job:last-child{border:0}
 .job .meta{color:var(--mut);font-size:12px}a{color:#7db4ff;text-decoration:none}a:hover{text-decoration:underline}
 .bar{display:flex;align-items:center;gap:9px;font-size:12.5px;margin:7px 0}
 .bar .lbl{flex:0 0 38%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#cbd8ea}
@@ -85,7 +84,6 @@ th:first-child,td:first-child{text-align:left}th{color:var(--mut)}
 </div>
 <details><summary>Filters</summary><div class="filters" id="filters"></div></details>
 <div id="map"></div>
-<details id="jobsWrap"><summary id="jobsSummary">Matching jobs</summary><div id="jobs"></div></details>
 </section>
 
 <div id="overview"></div>
@@ -153,7 +151,7 @@ function render(fit){
  const q=document.getElementById('q').value.trim().toLowerCase();
  const sel=FILTERS.map(f=>[f,document.getElementById(f[0]).value]);
  if(layer)map.removeLayer(layer);layer=L.layerGroup();markers=[];
- let n=0;const bounds=[],places=new Set(),jobs=[];
+ let n=0;const bounds=[],places=new Set();
  for(const r of P){
   if(mode==='ord'&&r[2])continue;if(mode==='rfq'&&!r[2])continue;
   let ok=true;for(const[f,v]of sel){if(v==='')continue;const rv=f[2](r);
@@ -164,15 +162,9 @@ function render(fit){
    '<br>'+(r[2]?'RFQ':'Order')+'<br><a href="https://app.notion.com/p/'+r[5]+'" target="_blank" rel="noopener">'+esc(r[4])+'</a>'+
    '<br>'+esc(metaLine(r)));
   layer.addLayer(mk);markers.push(mk);bounds.push([r[0],r[1]]);places.add(r[3]);n++;
-  if(jobs.length<60)jobs.push(r);}
+}
  map.addLayer(layer);
  document.getElementById('count').textContent=fmt(n)+' pins · '+fmt(places.size)+' places';
- document.getElementById('jobsSummary').textContent='Matching jobs ('+fmt(n)+(n>60?', first 60':'')+')';
- document.getElementById('jobs').innerHTML=jobs.length?jobs.map(r=>
-  '<div class="job"><a href="https://app.notion.com/p/'+r[5]+'" target="_blank" rel="noopener">'+esc(r[4])+'</a> — '+
-  esc(PL[r[3]]||'')+(D.customers[r[12]]?' · '+esc(D.customers[r[12]]):'')+
-  '<div class="meta">'+esc(metaLine(r))+'</div></div>').join('')
-  :'<div class="job">No jobs match — clear a filter.</div>';
  if(fit&&bounds.length)map.fitBounds(bounds,{padding:[30,30],maxZoom:9});}
 const setMode=(m,id)=>{mode=m;['bAll','bOrd','bRfq'].forEach(x=>document.getElementById(x).classList.toggle('on',x===id));render(false);};
 document.getElementById('bAll').onclick=()=>setMode('all','bAll');
