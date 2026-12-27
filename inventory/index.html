@@ -124,22 +124,29 @@ function render(reset=true){
   return !q||[i.name,i.material,i.color,i.brand,i.bin,i.mpn,i.spn,i.tech,i.type].join(' ').toLowerCase().includes(q)});
  sortRows(rows);
  if(isDefault()){
-  // Grouped browse: Technology > Material (parts by function), collapsed.
-  const groups={};
-  rows.forEach(i=>{const g=i.type=='Material'?((i.tech||'Material')+' · '+(i.material||'Unspecified material'))
-    :i.type=='Printer Part'?('Printer Parts · '+(i.fn||'Other')):(i.type||'Other');
-    (groups[g]=groups[g]||[]).push(i)});
-  const names=Object.keys(groups).sort((a,b)=>groups[b].length-groups[a].length);
-  $('count').textContent=rows.length+' items in '+names.length+' groups — expand a group, or search/filter to see matching cards';
-  $('browse').innerHTML=names.map(g=>{const items=groups[g];
-   const kg=items.filter(i=>i.type=='Material').reduce((s,i)=>s+(i.qty||0),0)/1000;
+  // Nested browse: Technology/Type > Material/Function, all collapsed.
+  const outer={};
+  rows.forEach(i=>{const o=i.type=='Material'?((i.tech||'Material')+' Materials')
+    :i.type=='Printer Part'?'Printer Parts':(i.type||'Other');
+    const g=i.type=='Material'?(i.material||'Unspecified material')
+    :i.type=='Printer Part'?(i.fn||'Other'):'All';
+    ((outer[o]=outer[o]||{})[g]=outer[o][g]||[]).push(i)});
+  const onames=Object.keys(outer).sort((a,b)=>
+    Object.values(outer[b]).flat().length-Object.values(outer[a]).flat().length);
+  const stats=items=>{const kg=items.filter(i=>i.type=='Material').reduce((s,i)=>s+(i.qty||0),0)/1000;
    const low=items.filter(i=>['low','critical','out'].includes(i.status)).length;
-   const lim=groupShown[g]||PAGE;
-   return `<details class="group" data-g="${g.replace(/"/g,'&quot;')}"><summary><span class="chev">▶</span>${g}
-    <span class="tag">${items.length} items</span>${kg?`<span class="tag">${kg.toFixed(1)} kg</span>`:''}
-    ${low?`<span class="tag low">⚠️ ${low} low/out</span>`:''}</summary>
-    <div class="cards">${items.slice(0,lim).map(card).join('')}</div>
-    ${items.length>lim?`<button class="more" onclick="moreGroup('${g.replace(/'/g,"\'")}')">Show more (${items.length-lim} remaining)</button>`:''}
+   return `<span class="tag">${items.length} items</span>${kg?`<span class="tag">${kg.toFixed(1)} kg</span>`:''}${low?`<span class="tag low">⚠️ ${low} low/out</span>`:''}`};
+  $('count').textContent=rows.length+' items — expand a section, or search/filter to see matching cards';
+  $('browse').innerHTML=onames.map(o=>{const subs=outer[o];
+   const all=Object.values(subs).flat();
+   const snames=Object.keys(subs).sort((a,b)=>subs[b].length-subs[a].length);
+   return `<details class="group" data-g="${o}"><summary><span class="chev">▶</span>${o}${stats(all)}</summary>
+    ${snames.map(g=>{const items=subs[g],key=o+'|'+g,lim=groupShown[key]||PAGE;
+     return `<details class="group" data-g="${key}" style="margin:0 0 8px;background:#0a1220">
+      <summary style="font-size:14px"><span class="chev">▶</span>${g}${stats(items)}</summary>
+      <div class="cards">${items.slice(0,lim).map(card).join('')}</div>
+      ${items.length>lim?`<button class="more" onclick="moreGroup('${key.replace(/'/g,"\\'")}')">Show more (${items.length-lim} remaining)</button>`:''}
+     </details>`}).join('')}
    </details>`}).join('');
  }else{
   $('count').textContent=rows.length+' matching items'+(rows.length>shown?' · showing '+shown:'');
